@@ -1,0 +1,24 @@
+# Investigation - 4a_neuerstar
+## Raw Proof & Explanation
+
+The files inside ValkyrieLogs contain the raw data which led us to the conclusion that `4a_neuerstar` (UserId: `2315855020`) and `AEES_Ps5` (UserId: `7028634897`) are the same person. Most of the information in the JSON files is irrelevant for a casual read (such as the full `rankedPairsSummary` list of 182 evaluated version pairs), except for the comparison `signals`, the `LatestHashes` / `HashHistory`, and the `FullTelemetry` (`Client` and `Server`) attributes found near the bottom. We collect the data in these JSON files for everyone, and it is how our Valkyrie system functions.
+
+Across all 182 evaluated version pairs between `4a_neuerstar` and `AEES_Ps5`, Valkyrie flagged **4 CRITICAL** pairs (score 92), and **8 HIGH** pairs (score 80).
+
+`02-03_2026-12-29_DE_Mobile.json` - This is the **Rank #1** comparison (`CRITICAL`, confidence score **92**, `isExactHash: true`), comparing the latest Mobile sessions of both accounts captured just **15 minutes apart** on *January 1, 2027* (`4a_neuerstar` v1 at *8:48 PM UTC*, JoinCount 171; `AEES_Ps5` v1 at *9:03 PM UTC*, JoinCount 17). Key matching attributes:
+- **Strict Hardware Hash (`ExactHash`)**: `4e6329c61b00d708` on both accounts (exact match).
+- **DeviceSettingsHash**: `6b9c98f86dd52a60` on both accounts (exact match).
+- **Platform & Input**: Both show `InferredPlatform = "Mobile"` and `InputCapabilitiesMask = 105` (`TouchEnabled = true`, `GamepadEnabled = true`, `ConnectedGamepadsCount = 1`, `KeyboardEnabled = false`, `MouseEnabled = false`, `GyroscopeEnabled = true`, `AccelerometerEnabled = true`).
+- **Location & Locale**: Both show `CountryRegion = "DE"`, `TimezoneName = "CET"`, `TimezoneOffsetMinutes = 0`, `SystemLocaleId = "de-de"`, and the same physical `KeyboardLayoutSignature` (`Q|W|Y|Z|Semicolon|Quote|...`).
+- **High-Entropy Settings & Display**: Identical `MouseSensitivity = 4.0000`, `GamepadCameraSensitivity = 4.000`, non-standard `ViewportWidth x ViewportHeight = 720x360`, and `RefreshRateHz = 120`.
+- **UI/Client Fingerprint**: Identical `GuiInsetTopY = 58`, `PreferredTextSize = "Large"`, `PreferredTransparency = 0.2`, `SavedQualityLevel = "QualityLevel1"`, `ControlMode = "Classic"`, `ClockSkewSeconds = -0.22`, and `MasterVolume = -1`.
+- **Hash History Overlap**: Both accounts share **3 hashes** in their recent `HashHistory` (`4e6329c61b00d708`, `4e541f3c9f10b160`, and `3f76bf60d711fac0`).
+
+`02-03_2026-12-29_DE_TouchLaptop.json` - This is the **Rank #5** comparison (`HIGH`, confidence score **80**, `isExactHash: false`), comparing earlier `TouchLaptop` sessions on the same day (*January 1, 2027*): `4a_neuerstar` v2 at *7:45 PM UTC* (JoinCount 166) and `AEES_Ps5` v2 at *8:58 PM UTC* (JoinCount 16). This shows the match is **not** a one-off coincidence from a single device, as both accounts also switched between the **same second device type** (`TouchLaptop` at **~200 Hz**) on the same evening:
+- **Platform & Display**: Both show `InferredPlatform = "TouchLaptop"`, `RefreshRateHz = 200`, and the same `720x360` viewport resolution (`AspectRatio = 2`, `GuiInsetTopY = 58`).
+- **Settings & Locale**: Exact same `CountryRegion = "DE"`, `TimezoneName = "CET"`, `SystemLocaleId = "de-de"`, `KeyboardLayoutSignature`, `MouseSensitivity = 4.0000`, `GamepadCameraSensitivity = 4.000`, `PreferredTextSize = "Large"`, and `PreferredTransparency = 0.2`.
+- **Input Difference**: `ExactHash` differs only slightly here (`ba0dfb1058d1d9d0` vs `bcb6af2823eb8fe0`) and `InputCapabilitiesMask` is `103` vs `111` because `AEES_Ps5` had a gamepad connected (`ConnectedGamepadsCount = 1`) during this join while `4a_neuerstar` did not (`0`).
+- **Additional Hash History Overlap**: `HashHistory` between these two snapshots shares `3f76bf60d711fac0` and `1433add03b6e6140` (bringing the total shared hashes across both logs to **4 unique hashes**).
+- **Timeline Correlation**: `4a_neuerstar` was logged on Mobile at *8:48 PM UTC*, `AEES_Ps5` was logged on TouchLaptop at *8:58 PM UTC*, and then `AEES_Ps5` switched to Mobile just **4.5 minutes later** at *9:03 PM UTC* with the exact same hardware hash (`4e6329c61b00d708`) and settings hash (`6b9c98f86dd52a60`) as `4a_neuerstar`.
+
+Note: The only notable differences between the two profiles are standard per-account/session fields (`AccountAge`, `DisplayName`, `RobloxLocaleId` of `en-us` vs `de-de`, `ClientMemoryMb`, `CpuBenchmarkMicros`, and `NetworkPingMs`). Taken together, matching on an exact hardware hash (`4e6329c61b00d708`), an exact `DeviceSettingsHash` (`6b9c98f86dd52a60`), 4 overlapping historical hashes, 3 crucial custom settings/viewport traits across two separate device profiles (`Mobile` 120 Hz and `TouchLaptop` 200 Hz) within the same 1.5-hour window, German locale/keyboard layout, and 4 shared friends rules out coincidence.
